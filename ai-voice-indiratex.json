@@ -1,0 +1,412 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "791384c4-b3a3-479c-be6e-83cda5d596e2",
+      "name": "Telegram Trigger",
+      "webhookId": "dd99419c-05e2-4b55-bd0e-b3a4035a8f0e",
+      "credentials": {
+        "telegramApi": {
+          "id": "P8ek0ipLzux8fMZs",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        -96
+      ],
+      "id": "4cdf69d5-289e-4031-942b-a779dba79641",
+      "name": "Get a file",
+      "webhookId": "e4af469d-acb5-49f7-aca6-4223d9511486",
+      "credentials": {
+        "telegramApi": {
+          "id": "P8ek0ipLzux8fMZs",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -96
+      ],
+      "id": "1f0c454f-5e18-48c1-94f3-137dc6eacd3f",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mrAsd1GawJphE9Fa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant relax person and cool"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        464,
+        -96
+      ],
+      "id": "3012e5c4-2c80-4cb1-91c4-915b593ce9df",
+      "name": "AI Agent",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        112
+      ],
+      "id": "e57139e6-2daf-42c8-936b-11a5f61c8b80",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mrAsd1GawJphE9Fa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "GrxM8OEUWBzyFR2xP2Qd",
+          "mode": "id"
+        },
+        "text": "={{ $json.output }}",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "26f5b553-8dca-4f95-ad63-69b872c19ba5",
+      "name": "Convert text to speech",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "lts74QBtMHyHMB4R",
+          "name": "ElevenLabs account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "3e37fc07-7248-48b5-b14f-24a3b4a6ef0b",
+      "name": "Send an audio file",
+      "webhookId": "752f3016-2566-4eef-bbeb-400f1f8e37d8",
+      "credentials": {
+        "telegramApi": {
+          "id": "P8ek0ipLzux8fMZs",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-voice",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        304
+      ],
+      "id": "d6fb7803-b33e-4f34-a914-8bb68171af88",
+      "name": "Webhook",
+      "webhookId": "456baae3-cc9e-4555-bcaa-db321687864c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.searchQuery }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        48,
+        304
+      ],
+      "id": "274e5a20-80e0-4bce-8b14-dffddcf11e84",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        512
+      ],
+      "id": "f7236f1b-f9bc-4dd1-8884-f03e22ed080c",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mrAsd1GawJphE9Fa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        304
+      ],
+      "id": "8857713a-0313-4b06-8c10-ec48e3665ee4",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 736234906,
+          "message": {
+            "message_id": 59,
+            "from": {
+              "id": 5906209834,
+              "is_bot": false,
+              "first_name": "Elzar",
+              "last_name": "Fahreza",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 5906209834,
+              "first_name": "Elzar",
+              "last_name": "Fahreza",
+              "type": "private"
+            },
+            "date": 1763290511,
+            "voice": {
+              "duration": 4,
+              "mime_type": "audio/ogg",
+              "file_id": "AwACAgUAAxkBAAM7aRmtj6iABkCQAS34D845ucj4OsQAAo4XAAJLidFUEmG6D7hWY3w2BA",
+              "file_unique_id": "AgADjhcAAkuJ0VQ",
+              "file_size": 27145
+            }
+          }
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "mrnoting.app.n8n.cloud",
+            "user-agent": "ElevenLabs/1.0",
+            "content-length": "37",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.59.11.47",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "99f6b548c595f852-ORD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "34.59.11.47, 172.70.131.106",
+            "x-forwarded-host": "mrnoting.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-97-56dd95847b-9j5cq",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.59.11.47"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "searchQuery": "produk terbaru AMD"
+          },
+          "webhookUrl": "https://mrnoting.app.n8n.cloud/webhook/ai-voice",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert text to speech": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "20c6eda6-4397-4cfe-abae-3f335e57d369",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b909189eac22e4cfb8c0463845c8f58e20e19865a2b7689cdc8f1e198f0e05e"
+  },
+  "id": "5fOWRxlbHkqHUCZD",
+  "tags": []
+}
